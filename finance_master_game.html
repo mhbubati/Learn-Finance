@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>Finance Master Challenge</title>
+<style>
+    body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #f0f8ff, #e0f7fa); text-align: center; padding: 20px; color: #333; }
+    h1 { color: #00796b; font-size: 2.5em; margin-bottom: 10px; }
+    .instructions { font-size: 1.1em; margin-bottom: 20px; background-color: #fff; padding: 15px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    .round { margin: 20px auto; padding: 20px; border-radius: 10px; background-color: #fff; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 80%; max-width: 600px; }
+    .hints { font-size: 1.2em; margin-bottom: 15px; }
+    button { font-size: 1.2em; margin: 10px; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; color: #fff; }
+    .option { background-color: #4caf50; }
+    .next { background-color: #2196f3; }
+    .retry { background-color: #ff9800; }
+    #score { font-size: 1.5em; margin-top: 20px; color: #00796b; }
+    #feedback { font-size: 1.3em; margin-top: 15px; color: #ff9800; }
+    #progressBar { width: 80%; height: 20px; background-color: #ddd; border-radius: 10px; margin: 20px auto; overflow: hidden; }
+    #progressFill { height: 100%; width: 0%; background-color: #4caf50; transition: width 0.5s; }
+    @media (max-width: 600px) {
+        .round { width: 95%; font-size: 1em; }
+        button { font-size: 1em; padding: 8px 16px; }
+    }
+</style>
+</head>
+<body>
+<h1>Finance Master Challenge 💰</h1>
+<div class='instructions'>
+    <p><strong>Learn Finance:</strong> Decide on Present Value and choose between Simple or Compound Interest strategies. Correct answers earn you points!</p>
+    <p>✅ Correct: +£1000 | ❌ Wrong: -£500</p>
+    <p>Badges: PV Pro 🏅, Interest Guru 🔥, Finance Master 👑</p>
+</div>
+<div id='progressBar'><div id='progressFill'></div></div>
+<div id='game'></div>
+<div id='score'>Score: £0</div>
+<div id='feedback'></div>
+<script>
+const rounds = [
+    { type: 'PV', question: 'Future Value = £10,000, Rate = 6%, Time = 5 years. What is the Present Value?', options: ['£7,472', '£8,000', '£9,000'], correct: '£7,472', feedback: 'PV = FV / (1+r)^t = 10000 / (1.06)^5 ≈ £7,472' },
+    { type: 'PV', question: 'Future Value = £5,000, Rate = 5%, Time = 3 years. What is the Present Value?', options: ['£4,319', '£4,500', '£4,800'], correct: '£4,319', feedback: 'PV = 5000 / (1.05)^3 ≈ £4,319' },
+    { type: 'Interest', question: 'Principal = £5,000, Rate = 5%, Time = 3 years. Which gives better returns?', options: ['Simple Interest', 'Compound Interest'], correct: 'Compound Interest', feedback: 'Compound Interest grows faster due to interest on interest.' },
+    { type: 'Interest', question: 'Principal = £8,000, Rate = 4%, Time = 4 years. Which gives better returns?', options: ['Simple Interest', 'Compound Interest'], correct: 'Compound Interest', feedback: 'Compound Interest is always better for multiple periods.' },
+    { type: 'Mixed', question: 'You want £12,000 in 6 years at 5%. Should you invest £8,500 now or later?', options: ['Invest Now', 'Wait'], correct: 'Invest Now', feedback: 'PV of £12,000 in 6 years at 5% is ≈ £8,955, so £8,500 now is good.' }
+];
+
+let currentRound = 0, score = 0, badges = [], streak = 0;
+
+function loadRound() {
+    if (currentRound >= rounds.length) return endGame();
+    const round = rounds[currentRound];
+    document.getElementById('progressFill').style.width = ((currentRound / rounds.length) * 100) + '%';
+    let html = `<div class='round'><h2>Round ${currentRound + 1}</h2><p>${round.question}</p>`;
+    html += round.options.map(opt => `<button class='option'>${opt}</button>`).join('');
+    html += '</div>';
+    document.getElementById('game').innerHTML = html;
+    document.querySelectorAll('.option').forEach(btn => btn.addEventListener('click', () => makeDecision(btn.textContent)));
+    document.getElementById('feedback').innerHTML = '';
+}
+
+function makeDecision(choice) {
+    const round = rounds[currentRound];
+    let message = '';
+    if (choice === round.correct) {
+        score += 1000; streak++;
+        message = `✅ Correct! ${round.feedback} (+£1000)`;
+        if (round.type === 'PV' && !badges.includes('PV Pro 🏅')) badges.push('PV Pro 🏅');
+        if (round.type === 'Interest' && !badges.includes('Interest Guru 🔥')) badges.push('Interest Guru 🔥');
+        if (streak === rounds.length && !badges.includes('Finance Master 👑')) badges.push('Finance Master 👑');
+    } else {
+        score -= 500; streak = 0;
+        message = `❌ Wrong! ${round.feedback} (-£500)`;
+    }
+    document.getElementById('feedback').innerHTML = message + '<br>' + motivationalMessage();
+    document.getElementById('score').innerText = `Score: £${score}`;
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'next'; nextBtn.textContent = '➡️ Next Round';
+    nextBtn.addEventListener('click', nextRound);
+    document.querySelector('.round').appendChild(nextBtn);
+}
+
+function motivationalMessage() {
+    const messages = ['Great job! Keep learning! 💪','Finance is power! 🔍','Think smart! 🧠','You got this! 🚀'];
+    return messages[Math.floor(Math.random() * messages.length)];
+}
+
+function nextRound() { currentRound++; loadRound(); }
+
+function endGame() {
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('game').innerHTML = `<h2>Game Over! 🎉</h2><p>Your final score: £${score}</p><p>Badges earned: ${badges.join(', ')}</p>`;
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'retry'; retryBtn.textContent = '🔄 Try Again';
+    retryBtn.addEventListener('click', restartGame);
+    document.getElementById('game').appendChild(retryBtn);
+    document.getElementById('feedback').innerHTML = '';
+}
+
+function restartGame() {
+    currentRound = 0; score = 0; badges = []; streak = 0;
+    document.getElementById('score').innerText = 'Score: £0';
+    loadRound();
+}
+
+loadRound();
+</script>
+</body>
+</html>
